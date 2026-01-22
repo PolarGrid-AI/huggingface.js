@@ -15,6 +15,7 @@ import * as Nscale from "../providers/nscale.js";
 import * as OpenAI from "../providers/openai.js";
 import * as OvhCloud from "../providers/ovhcloud.js";
 import * as PublicAI from "../providers/publicai.js";
+import * as PolarGrid from "../providers/polargrid.js";
 import type {
 	AudioClassificationTaskHelper,
 	AudioToAudioTaskHelper,
@@ -153,6 +154,10 @@ export const PROVIDERS: Record<InferenceProvider, Partial<Record<InferenceTask, 
 	ovhcloud: {
 		conversational: new OvhCloud.OvhCloudConversationalTask(),
 		"text-generation": new OvhCloud.OvhCloudTextGenerationTask(),
+	},
+	"polargrid": {
+		"conversational": new PolarGrid.PolarGridConversational(),
+		"automatic-speech-recognition": new PolarGrid.PolarGridASR(),
 	},
 	publicai: {
 		conversational: new PublicAI.PublicAIConversationalTask(),
