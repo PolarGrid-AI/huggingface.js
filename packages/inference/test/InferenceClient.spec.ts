@@ -1191,6 +1191,80 @@ describe.skip("InferenceClient", () => {
 	);
 
 	describe.concurrent(
+		"PolarGrid",
+		() => {
+			const client = new InferenceClient(env.HF_POLARGRID_KEY ?? env.HF_TOKEN ?? "dummy");
+
+			HARDCODED_MODEL_INFERENCE_MAPPING["polargrid"] = {
+				"meta-llama/Meta-Llama-3.1-8B-Instruct": {
+					provider: "polargrid",
+					providerId: "llama-3.1-8b-instruct",
+					hfModelId: "meta-llama/Meta-Llama-3.1-8B-Instruct",
+					task: "conversational",
+					status: "staging",
+				},
+				"openai/whisper-large-v3": {
+					provider: "polargrid",
+					providerId: "whisper-large-v3",
+					hfModelId: "openai/whisper-large-v3",
+					task: "automatic-speech-recognition",
+					status: "staging",
+				},
+			};
+
+			it("chatCompletion", async () => {
+				const res = await client.chatCompletion({
+					model: "meta-llama/Meta-Llama-3.1-8B-Instruct",
+					provider: "polargrid",
+					messages: [{ role: "user", content: "Complete this sentence with words, one plus one is equal " }],
+					max_tokens: 100,
+					temperature: 0.1,
+				});
+
+				expect(res).toBeDefined();
+				expect(res.choices).toBeDefined();
+				expect(res.choices?.length).toBeGreaterThan(0);
+
+				if (res.choices && res.choices.length > 0) {
+					const completion = res.choices[0].message?.content;
+					expect(completion).toBeDefined();
+					expect(typeof completion).toBe("string");
+				}
+			});
+
+			it("chatCompletion stream", async () => {
+				const stream = client.chatCompletionStream({
+					model: "meta-llama/Llama-3.1-8B-Instruct",
+					provider: "polargrid",
+					messages: [{ role: "user", content: "Complete the equation 1 + 1 = , just the answer" }],
+				}) as AsyncGenerator<ChatCompletionStreamOutput>;
+				let out = "";
+				for await (const chunk of stream) {
+					if (chunk.choices && chunk.choices.length > 0) {
+						const content = chunk.choices[0].delta?.content;
+						if (content) {
+							out += content;
+						}
+					}
+				}
+				expect(out.length).toBeGreaterThan(0);
+			});
+
+			it("automaticSpeechRecognition", async () => {
+				const res = await client.automaticSpeechRecognition({
+					model: "openai/whisper-large-v3",
+					provider: "polargrid",
+					data: new Blob([readTestFile("sample2.wav")], { type: "audio/x-wav" }),
+				});
+				expect(res).toMatchObject({
+					text: " he has grave doubts whether sir frederick leighton's work is really greek after all and can discover in it but little of rocky ithaca",
+				});
+			});
+		},
+		TIMEOUT,
+	);
+
+	describe.concurrent(
 		"Replicate",
 		() => {
 			const client = new InferenceClient(env.HF_REPLICATE_KEY ?? "dummy");
