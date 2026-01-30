@@ -43,7 +43,7 @@ export class PolarGridASR extends TaskProviderHelper implements AutomaticSpeechR
   }
 
   override makeRoute(params: UrlParams): string {
-    return "/automatic-speech-recognition";
+    return "/v1/audio/transcriptions";
   }
 
   override preparePayload(params: BodyParams): Record<string, unknown> {
