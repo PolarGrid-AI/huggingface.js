@@ -14,7 +14,7 @@
  *
  * Thanks!
  */
-import { BodyParams, UrlParams, RequestArgs } from "../types.js";
+import type { BodyParams, RequestArgs } from "../types.js";
 import { TaskProviderHelper, BaseConversationalTask, type AutomaticSpeechRecognitionTaskHelper } from "./providerHelper.js";
 import type { AutomaticSpeechRecognitionArgs } from "../tasks/audio/automaticSpeechRecognition.js";
 import type { AutomaticSpeechRecognitionOutput } from "@huggingface/tasks";
@@ -42,7 +42,7 @@ export class PolarGridASR extends TaskProviderHelper implements AutomaticSpeechR
     super("polargrid", POLARGRID_API_BASE_URL);
   }
 
-  override makeRoute(params: UrlParams): string {
+  override makeRoute(): string {
     return "/v1/audio/transcriptions";
   }
 
